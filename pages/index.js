@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 const APPEARANCE_STORAGE_KEY = 'kakeibo-appearance';
-const DEFAULT_APPEARANCE = { theme: 'system', fontSize: 'medium' };
+const DEFAULT_APPEARANCE = { theme: 'light', fontSize: 'medium' };
 
 export default function Home() {
   const [user, setUser] = useState(null);
@@ -60,6 +60,7 @@ export default function Home() {
     displayName: '',
     password: '',
     passwordConfirmation: '',
+    currentPassword: '',
   });
   const [scanLoading, setScanLoading] = useState(false);
   const [scanStatus, setScanStatus] = useState('');
@@ -205,6 +206,7 @@ export default function Home() {
         displayName: session.user.user_metadata?.display_name || '',
         password: '',
         passwordConfirmation: '',
+        currentPassword: '',
       });
       fetchTransactions(session.user.id);
     }
@@ -251,6 +253,18 @@ export default function Home() {
         if (!email || email === user.email) {
           throw new Error('現在と異なるメールアドレスを入力してください。');
         }
+        if (!accountForm.currentPassword) {
+          throw new Error('本人確認のため、現在のパスワードを入力してください。');
+        }
+
+        const { error: passwordError } = await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: accountForm.currentPassword,
+        });
+        if (passwordError) {
+          throw new Error('現在のパスワードが正しくありません。入力内容をご確認ください。');
+        }
+
         updates = { email };
       } else if (accountAction === 'displayName') {
         updates = { data: { display_name: accountForm.displayName.trim() } };
@@ -264,16 +278,18 @@ export default function Home() {
       const { data, error } = await supabase.auth.updateUser(updates, updateOptions);
       if (error) throw error;
       setUser(data.user);
-      const updatedEmail = accountAction === 'email' ? accountForm.email.trim() : accountForm.email;
       setAccountForm((current) => ({
         ...current,
-        email: updatedEmail,
+        email: accountAction === 'email'
+          ? current.email
+          : data.user.email || current.email,
         password: '',
         passwordConfirmation: '',
+        currentPassword: '',
       }));
       setAccountSuccess(
         accountAction === 'email'
-          ? 'メールアドレス変更の確認メールを送信しました。メール内のURLをクリックして変更を完了してください。'
+          ? '変更先メールアドレスに確認メールを送信しました。メール内のURLを開くと変更が完了します。SupabaseのSecure email changeが有効な場合は、現在のメールアドレス側の確認も必要です。'
           : accountAction === 'password'
             ? 'パスワードを変更しました。次回から新しいパスワードでログインしてください。'
             : 'アカウント情報を更新しました。'
@@ -953,19 +969,32 @@ export default function Home() {
                   )}
 
                   {accountAction === 'email' && (
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">新しいメールアドレス</label>
-                      <div className="relative">
-                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                    <>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">新しいメールアドレス</label>
+                        <div className="relative">
+                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                          <input
+                            type="email"
+                            required
+                            value={accountForm.email}
+                            onChange={(event) => setAccountForm({ ...accountForm, email: event.target.value })}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">現在のパスワード（本人確認）</label>
                         <input
-                          type="email"
+                          type="password"
                           required
-                          value={accountForm.email}
-                          onChange={(event) => setAccountForm({ ...accountForm, email: event.target.value })}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900"
+                          autoComplete="current-password"
+                          value={accountForm.currentPassword}
+                          onChange={(event) => setAccountForm({ ...accountForm, currentPassword: event.target.value })}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900"
                         />
                       </div>
-                    </div>
+                    </>
                   )}
 
                   {accountAction === 'password' && (
