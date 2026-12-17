@@ -247,6 +247,18 @@ export default function Home() {
 
       let updates;
       if (accountAction === 'password') {
+        if (!accountForm.currentPassword) {
+          throw new Error('本人確認のため、現在のパスワードを入力してください。');
+        }
+
+        const { error: passwordError } = await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: accountForm.currentPassword,
+        });
+        if (passwordError) {
+          throw new Error('現在のパスワードが正しくありません。入力内容をご確認ください。');
+        }
+
         updates = { password: accountForm.password };
       } else if (accountAction === 'email') {
         const email = accountForm.email.trim();
@@ -999,6 +1011,17 @@ export default function Home() {
 
                   {accountAction === 'password' && (
                     <>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">現在のパスワード（本人確認）</label>
+                        <input
+                          type="password"
+                          required
+                          autoComplete="current-password"
+                          value={accountForm.currentPassword}
+                          onChange={(event) => setAccountForm({ ...accountForm, currentPassword: event.target.value })}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-900"
+                        />
+                      </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1.5">新しいパスワード</label>
                         <div className="relative">

@@ -44,6 +44,8 @@ Dashboardの **Authentication > Providers > Email** で、メールアドレス�
 
 パスワードリセットやメールアドレス変更では、Supabaseが送信するメール内のURLからアプリへ戻ります。URLが未登録だと、メール内リンクが正しく動作しない場合があります。
 
+Supabase Dashboardの **Authentication > Users > Send password recovery** から送信した場合、戻り先はDashboardのSite URLです。アプリはSupabaseのパスワード回復イベントを検知して `/reset-password` へ移動します。アプリの「パスワードをお忘れの方」から送信した場合は、最初から `/reset-password` が戻り先に指定されます。
+
 アプリのメールアドレス変更では、変更前に現在のパスワードを再入力して本人確認し、変更先のメールアドレスに送信されたリンクで確定します。変更先だけの確認で完了させるには、 **Authentication > Providers > Email** の **Secure email change** を無効にしてください。有効のままでは、現在のメールアドレス側の確認も必要です。無効にすると現在のメールアドレスへの確認を省略するため、本人確認として現在のパスワードを必須にしています。
 
 ### 4. Resendでメール送信を設定する

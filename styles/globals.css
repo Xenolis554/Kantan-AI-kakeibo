@@ -10,6 +10,14 @@ body {
   color: #0f172a;
 }
 
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 :root {
   --chart-tooltip-bg: #ffffff;
   --chart-tooltip-border: #e2e8f0;
