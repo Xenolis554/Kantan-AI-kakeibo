@@ -22,6 +22,9 @@ import {
   Settings, User, Mail, KeyRound, AlertTriangle
 } from 'lucide-react';
 
+const APPEARANCE_STORAGE_KEY = 'kakeibo-appearance';
+const DEFAULT_APPEARANCE = { theme: 'system', fontSize: 'medium' };
+
 export default function Home() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -50,6 +53,7 @@ export default function Home() {
   const [accountError, setAccountError] = useState('');
   const [accountSuccess, setAccountSuccess] = useState('');
   const [accountAction, setAccountAction] = useState('');
+  const [appearance, setAppearance] = useState(DEFAULT_APPEARANCE);
   const [deletePassword, setDeletePassword] = useState('');
   const [accountForm, setAccountForm] = useState({
     email: '',
@@ -84,6 +88,50 @@ export default function Home() {
   });
 
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      const savedAppearance = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
+      if (savedAppearance) {
+        const parsedAppearance = JSON.parse(savedAppearance);
+        setAppearance({
+          theme: ['light', 'dark', 'system'].includes(parsedAppearance.theme)
+            ? parsedAppearance.theme
+            : DEFAULT_APPEARANCE.theme,
+          fontSize: ['small', 'medium', 'large'].includes(parsedAppearance.fontSize)
+            ? parsedAppearance.fontSize
+            : DEFAULT_APPEARANCE.fontSize,
+        });
+      }
+    } catch (error) {
+      console.error('表示設定の読み込みに失敗しました。', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyAppearance = () => {
+      const isDark = appearance.theme === 'dark'
+        || (appearance.theme === 'system' && systemDark.matches);
+      root.dataset.theme = isDark ? 'dark' : 'light';
+      root.dataset.fontSize = appearance.fontSize;
+    };
+
+    applyAppearance();
+    systemDark.addEventListener('change', applyAppearance);
+    return () => systemDark.removeEventListener('change', applyAppearance);
+  }, [appearance]);
+
+  const updateAppearance = (field, value) => {
+    const nextAppearance = { ...appearance, [field]: value };
+    setAppearance(nextAppearance);
+    try {
+      window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(nextAppearance));
+    } catch (error) {
+      console.error('表示設定の保存に失敗しました。', error);
+    }
+  };
 
   useEffect(() => {
     checkUser();
@@ -786,6 +834,7 @@ export default function Home() {
                     { id: 'displayName', label: 'ニックネームを変更', icon: User },
                     { id: 'email', label: 'メールアドレスを変更', icon: Mail },
                     { id: 'password', label: 'パスワードを変更', icon: KeyRound },
+                    { id: 'appearance', label: '表示設定', icon: Settings },
                     { id: 'delete', label: '退会する', icon: AlertTriangle, danger: true },
                   ].map(({ id, label, icon: Icon, danger }) => (
                     <button
@@ -806,6 +855,56 @@ export default function Home() {
                       <span className="text-sm font-medium">{label}</span>
                     </button>
                   ))}
+                </div>
+              ) : accountAction === 'appearance' ? (
+                <div className="space-y-5 mt-4">
+                  <fieldset>
+                    <legend className="block text-xs font-semibold text-slate-700 mb-2">カラーモード</legend>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { value: 'light', label: 'ライト' },
+                        { value: 'dark', label: 'ダーク' },
+                        { value: 'system', label: '機器の規定値' },
+                      ].map(({ value, label }) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => updateAppearance('theme', value)}
+                          className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                            appearance.theme === value
+                              ? 'border-slate-900 bg-slate-900 text-white'
+                              : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <fieldset>
+                    <legend className="block text-xs font-semibold text-slate-700 mb-2">文字サイズ</legend>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { value: 'small', label: '小' },
+                        { value: 'medium', label: '中' },
+                        { value: 'large', label: '大' },
+                      ].map(({ value, label }) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => updateAppearance('fontSize', value)}
+                          className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                            appearance.fontSize === value
+                              ? 'border-slate-900 bg-slate-900 text-white'
+                              : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <p className="text-xs text-slate-400">設定はこのブラウザーに保存され、次回も適用されます。</p>
                 </div>
               ) : accountAction === 'delete' ? (
                 <div className="p-4 mt-4 rounded-2xl border border-rose-200 bg-rose-50">

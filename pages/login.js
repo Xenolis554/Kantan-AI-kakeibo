@@ -51,6 +51,14 @@ export default function Login() {
       return '確認メールを送信できませんでした。Supabaseのメール設定または送信先アドレスを確認して、時間をおいてから再度お試しください。';
     }
 
+    if (
+      normalizedMessage.includes('signup is disabled')
+      || normalizedMessage.includes('signups not allowed')
+      || normalizedMessage.includes('email signups are disabled')
+    ) {
+      return '現在は新規登録が無効になっています。SupabaseのAuthentication > Providers > Emailで「Allow new users to sign up」を有効にしてください。';
+    }
+
     return '認証処理に失敗しました。入力内容をご確認ください。';
   };
 
@@ -74,7 +82,7 @@ export default function Login() {
           throw new Error('パスワードが一致していません。');
         }
 
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -86,6 +94,12 @@ export default function Login() {
           },
         });
         if (error) throw error;
+
+        if (data.session) {
+          router.push('/');
+          return;
+        }
+
         setSuccessMsg(
           '確認メールを送信しました。メール内の URL をクリックして登録を完了させてください。'
         );

@@ -75,7 +75,9 @@ export default function PeriodNavigator({
               allowEscapeViewBox={{ x: true, y: true }}
               position={{ y: -8 }}
               wrapperStyle={{ zIndex: 10, pointerEvents: 'none' }}
-              contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '12px', boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)' }}
+              contentStyle={{ backgroundColor: 'var(--chart-tooltip-bg)', borderColor: 'var(--chart-tooltip-border)', color: 'var(--chart-tooltip-text)', borderRadius: '12px', boxShadow: 'var(--chart-tooltip-shadow)' }}
+              labelStyle={{ color: 'var(--chart-tooltip-label)' }}
+              itemStyle={{ color: 'var(--chart-tooltip-text)' }}
             />
             <Bar dataKey="income" name="収入" fill="#10b981" radius={[5, 5, 0, 0]} maxBarSize={42} />
             <Bar dataKey="expense" name="支出" fill="#f43f5e" radius={[5, 5, 0, 0]} maxBarSize={42} />

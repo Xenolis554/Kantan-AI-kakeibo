@@ -131,9 +131,9 @@ export default function TransactionsTable({
 
   return (
     <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col items-start gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">最新の明細・取引履歴</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-slate-400 font-mono">{totalCount} 件</span>
           <label className="flex items-center gap-1 text-[10px] text-slate-400">
             <span className="sr-only">1ページの表示件数</span>

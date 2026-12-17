@@ -28,7 +28,9 @@ export default function ChartsSection({ categoryData, trendData, timeframe, char
               <Tooltip
                 allowEscapeViewBox={{ x: true, y: true }}
                 wrapperStyle={{ zIndex: 10, pointerEvents: 'none' }}
-                contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}
+                contentStyle={{ backgroundColor: 'var(--chart-tooltip-bg)', borderColor: 'var(--chart-tooltip-border)', color: 'var(--chart-tooltip-text)', borderRadius: '12px', boxShadow: 'var(--chart-tooltip-shadow)' }}
+                labelStyle={{ color: 'var(--chart-tooltip-label)' }}
+                itemStyle={{ color: 'var(--chart-tooltip-text)' }}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -81,7 +83,9 @@ export default function ChartsSection({ categoryData, trendData, timeframe, char
                   allowEscapeViewBox={{ x: true, y: true }}
                   position={{ y: -8 }}
                   wrapperStyle={{ zIndex: 10, pointerEvents: 'none' }}
-                  contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}
+                  contentStyle={{ backgroundColor: 'var(--chart-tooltip-bg)', borderColor: 'var(--chart-tooltip-border)', color: 'var(--chart-tooltip-text)', borderRadius: '12px', boxShadow: 'var(--chart-tooltip-shadow)' }}
+                  labelStyle={{ color: 'var(--chart-tooltip-label)' }}
+                  itemStyle={{ color: 'var(--chart-tooltip-text)' }}
                 />
                 <Legend formatter={() => '支出'} wrapperStyle={{ fontSize: '11px' }} />
                 <Bar dataKey="expense" fill="#f43f5e" radius={[6, 6, 0, 0]} maxBarSize={32} />

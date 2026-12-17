@@ -4,7 +4,7 @@ export default function WeatherBanner({ todayLabel, dailyMessage, weather, weath
   const WeatherIcon = weatherInfo?.Icon;
 
   return (
-    <section className="bg-gradient-to-r from-rose-50 via-white to-sky-50 border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+    <section className="theme-weather-banner bg-gradient-to-r from-rose-50 via-white to-sky-50 border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-500">
